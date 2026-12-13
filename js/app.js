@@ -62,7 +62,7 @@
     $('tarif').innerHTML = t.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('');
     $('waText').textContent = S.wa_bisnis ? 'WhatsApp: +' + String(S.wa_bisnis).replace(/\D/g, '') : 'WhatsApp';
     $('waFloat').href = waLink('Halo ' + S.nama_usaha + ', saya ingin konsultasi impor.');
-    ['waHead', 'waAbout'].forEach(function (k) { if ($(k)) $(k).href = $('waFloat').href; });
+    ['waHead', 'waAbout', 'waMenu'].forEach(function (k) { if ($(k)) $(k).href = $('waFloat').href; });
   }
 
   // ---------- kalkulator ----------
@@ -150,7 +150,15 @@
   });
 
   // ---------- navigasi ----------
-  document.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) $(b.dataset.go).scrollIntoView({ behavior: 'smooth' }); });
+  var mnav = $('mnav'), burger = $('burger');
+  function tutupMenu() { if (!mnav) return; mnav.hidden = true; burger.setAttribute('aria-expanded', 'false'); document.body.classList.remove('menu-open'); }
+  if (burger) burger.addEventListener('click', function () { var buka = mnav.hidden; mnav.hidden = !buka; burger.setAttribute('aria-expanded', String(buka)); document.body.classList.toggle('menu-open', buka); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutupMenu(); });
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { tutupMenu(); $(b.dataset.go).scrollIntoView({ behavior: 'smooth' }); } });
+  // Tombol WhatsApp melayang muncul setelah lewat hero, supaya tidak menutupi tombol di hero
+  var waF = $('waFloat'), hero = document.querySelector('.hero');
+  function cekWa() { if (waF && hero) waF.classList.toggle('show', window.scrollY > hero.offsetTop + hero.offsetHeight - 120); }
+  window.addEventListener('scroll', cekWa, { passive: true }); cekWa();
 
   // ---------- mulai ----------
   drawStatic(); hitung();
