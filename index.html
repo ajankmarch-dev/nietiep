@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261213b">
 </head>
 <body>
 <div class="demo" id="demoBar" hidden>Mode demo: kunci Supabase belum diisi di js/config.js, jadi data belum tersimpan.</div>
@@ -31,7 +31,7 @@
 </nav>
 <a class="callbox hide-m" id="waHead" href="#" target="_blank" rel="noopener"><span class="ci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg></span><span><small>Konsultasi gratis</small><b>Chat WhatsApp</b></span></a>
 <button class="btn cut" data-go="order">Minta penawaran</button>
-<button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+<button class="burger" id="burger" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="mnav"><svg class="i-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="i-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <nav class="mnav" id="mnav" aria-label="Menu HP" hidden><div class="wrap">
 <button data-go="layanan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Layanan</button>
@@ -233,8 +233,8 @@
 
 <a class="wa" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="Chat WhatsApp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg><span>Chat WhatsApp</span></a>
 
-<script src="js/config.js"></script>
+<script src="js/config.js?v=20261213b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=20261213b"></script>
 </body>
 </html>

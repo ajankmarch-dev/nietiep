@@ -66,12 +66,12 @@ label{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px;color:var
 .ci{width:42px;height:42px;border-radius:50%;background:var(--red-50);color:var(--red);display:grid;place-items:center;flex:none}
 
 /* menu HP */
-.burger{display:none;width:46px;height:46px;min-height:46px;padding:0;border-radius:10px;background:var(--dark);flex-direction:column;gap:5px;flex:none}
-.burger span{display:block;width:20px;height:2px;background:#fff;border-radius:2px;transition:transform .2s,opacity .2s}
+.burger{display:none;width:46px;height:46px;min-height:46px;padding:0;border-radius:10px;background:var(--dark);flex:none;align-items:center;justify-content:center}
+.burger:hover{background:#000}
+.burger svg{display:block;width:24px;height:24px}
+.burger .i-close{display:none}
 .burger[aria-expanded=true]{background:var(--red)}
-.burger[aria-expanded=true] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
-.burger[aria-expanded=true] span:nth-child(2){opacity:0}
-.burger[aria-expanded=true] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.burger[aria-expanded=true] .i-open{display:none}.burger[aria-expanded=true] .i-close{display:block}
 .mnav{border-top:1px solid var(--line);background:#fff;max-height:calc(100vh - 70px);overflow-y:auto;box-shadow:0 20px 30px -20px rgba(0,0,0,.35)}
 .mnav .wrap{display:grid;gap:2px;padding-block:10px 18px}
 .mnav button:not(.btn){justify-content:flex-start;background:none;color:var(--ink);font-weight:600;font-size:16px;min-height:52px;border-radius:10px;padding:10px 12px;gap:14px;border-bottom:1px solid #F0F1F4;border-radius:0}
