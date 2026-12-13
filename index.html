@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIETIEP · Jasa Impor China ke Indonesia</title>
+<meta name="description" content="NIETIEP membantu bisnis mengimpor langsung dari pabrik di China: beli, bayar, QC di gudang sendiri, kirim kontainer sampai pintu. Hitung biaya impor dan lacak barang Anda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Mode demo: kunci Supabase belum diisi di js/config.js, jadi data belum tersimpan.</div>
+
+<header><div class="wrap">
+<a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="9" width="26" height="15" rx="2" fill="var(--mag)"/><path d="M6 13v7M10 13v7M14 13v7M18 13v7M22 13v7" stroke="#fff" stroke-width="1.6"/><path d="M8 9l7-6 7 6" fill="none" stroke="var(--brown)" stroke-width="2"/></svg>NIETIEP</a>
+<nav aria-label="Menu situs">
+<button data-go="layanan">Layanan</button><button data-go="harga">Harga & kalkulator</button><button data-go="cara">Cara kerja</button><button data-go="jadwal">Jadwal kontainer</button><button data-go="lacak">Lacak barang</button>
+</nav>
+<span class="kurs">Kurs hari ini <b id="kursTop">…</b></span>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+<div>
+<span class="tag">Jasa impor China ke Indonesia untuk bisnis</span>
+<h1>Barang pabrik China sampai gudang Anda, satu harga per CBM.</h1>
+<p class="lead">Kami carikan pabriknya, bayarkan dalam RMB, cek kualitasnya di gudang kami sendiri, lalu kirim dengan kontainer kami sampai ke pintu Anda.</p>
+<div class="acts"><button data-go="harga">Hitung biaya impor</button><button class="alt" data-go="order">Minta penawaran</button></div>
+<div class="facts"><span><b>±10 orang</b>tim di China & Indonesia</span><span><b>100+ pabrik</b>dalam jaringan kami</span><span><b id="factAllin">…</b>All-in Jabodetabek</span></div>
+</div>
+<svg class="map" viewBox="0 0 600 430" role="img" aria-label="Peta rute kontainer dari gudang China ke Jakarta">
+<rect width="600" height="430" fill="var(--sea)"/>
+<g fill="none" stroke="var(--brown)" stroke-opacity=".35"><path d="M0 40q140 30 270 5t330 15"/><path d="M0 300q150-20 300 10t300-5"/><path d="M0 360q160-25 310 5t290-10"/></g>
+<path d="M0 0h600v120q-40 10-70 5t-60 25q-30 30-70 20t-55 30q-10 30-45 28t-50-30q-30-15-70 5T120 190q-40-10-70-40T0 150z" fill="var(--land)" stroke="var(--brown)" stroke-width="2"/>
+<path d="M30 210q15-10 22 8t-3 30q-10 8-20-6t1-32z" fill="var(--land)" stroke="var(--brown)" stroke-width="1.5"/>
+<path d="M330 205q20-8 30 6t-5 25q-14 6-25-8t0-23z" fill="var(--land)" stroke="var(--brown)" stroke-width="1.5"/>
+<path d="M110 300q20 25 60 28t90 8q50 4 80-5l10 14q-40 14-100 10t-100-18q-30-12-40-37z" fill="var(--land)" stroke="var(--brown)" stroke-width="2"/>
+<path d="M60 250q15 30 45 48l-8 10q-35-20-50-55z" fill="var(--land)" stroke="var(--brown)" stroke-width="2"/>
+<path d="M300 240q40-10 70 15t20 50q-25 10-60-5t-30-60z" fill="var(--land)" stroke="var(--brown)" stroke-width="2"/>
+<path d="M430 250q25 5 30 30t-15 35q-20-5-22-30t7-35z" fill="var(--land)" stroke="var(--brown)" stroke-width="2"/>
+<path class="route" d="M330 128C340 190 250 220 210 262S180 312 168 320" fill="none" stroke="var(--mag)" stroke-width="4" stroke-linecap="round"/>
+<circle cx="330" cy="128" r="8" fill="var(--mag)"/><circle cx="168" cy="320" r="8" fill="var(--mag)"/>
+<g font-family="Overpass,sans-serif" font-weight="800" fill="var(--ink)">
+<text x="345" y="112" font-size="18">Gudang NIETIEP, China</text><text x="345" y="132" font-size="13" font-weight="400">QC, foto, ukur CBM, konsolidasi</text>
+<text x="420" y="60" font-size="22" fill="var(--brown)">CHINA</text>
+<text x="60" y="355" font-size="18">Jakarta</text><text x="60" y="374" font-size="13" font-weight="400">bea cukai, lalu antar ke pintu</text>
+<text x="300" y="400" font-size="22" fill="var(--brown)">INDONESIA</text>
+<text x="232" y="214" font-size="13" font-weight="600" fill="var(--mag)">kontainer laut</text>
+</g>
+<g transform="translate(232 238) rotate(-38)"><path d="M-18 0h36l-6 9h-24z" fill="var(--ink)"/><rect x="-12" y="-8" width="9" height="8" fill="var(--mag)"/><rect x="-2" y="-8" width="9" height="8" fill="var(--brown)"/></g>
+</svg>
+</div></div>
+
+<section id="layanan"><div class="wrap">
+<h2>Pilih dari kondisi Anda sekarang</h2>
+<p class="note" style="margin-bottom:18px">Sudah punya link 1688 atau kontak pabrik? Mulai dari Beli & Bayar. Belum punya supplier? Mulai dari Sourcing Pabrik.</p>
+<div class="grid" id="paket"></div>
+</div></section>
+
+<section id="harga"><div class="wrap two">
+<div class="calc card">
+<h2>Kalkulator biaya impor</h2>
+<p class="note">Hitung harga barang, fee, pajak, dan ongkir sampai Jabodetabek.</p>
+<label>Jalur kirim</label>
+<div class="seg" id="jalur" style="margin-bottom:14px"><button class="on" data-j="allin">All-in (pajak termasuk)</button><button data-j="resmi">Resmi atas nama perusahaan Anda</button></div>
+<div class="f">
+<div><label for="cY">Harga barang (¥)</label><input id="cY" type="number" inputmode="decimal" value="20000" min="0"></div>
+<div><label for="cC">Volume (CBM)</label><input id="cC" type="number" inputmode="decimal" value="2" min="0" step="0.1"></div>
+<div><label for="cB">Bea masuk (%)</label><input id="cB" type="number" inputmode="decimal" value="0" min="0"></div>
+<div><label for="cQ">QC detail (jumlah SKU)</label><input id="cQ" type="number" inputmode="numeric" value="0" min="0"></div>
+<div><label for="cKt">Klien kontrak?</label><select id="cKt"><option value="0">Tidak</option><option value="1">Ya</option></select></div>
+</div>
+<p class="note" style="margin-top:10px">Kurs memakai kurs hari ini di atas. Bea masuk banyak barang 0% dengan Form E; kode HS dicek sebelum order.</p>
+</div>
+<div>
+<h3>Rincian estimasi</h3>
+<table id="rinci"></table>
+<p class="note" id="perCbm"></p>
+<div class="row"><a class="btn" id="waCalc" href="#" target="_blank" rel="noopener">Kirim rincian ke WhatsApp</a><button class="alt" id="cpCalc">Salin rincian</button></div>
+<p class="note" style="margin-top:10px">Estimasi awal. Tagihan ongkir dan pajak final dihitung dari CBM aktual setelah barang diukur di gudang China.</p>
+<h3 style="margin-top:24px">Daftar harga</h3>
+<table class="stack"><thead><tr><th>Layanan</th><th>Tarif</th></tr></thead><tbody id="tarif"></tbody></table>
+</div>
+</div></section>
+
+<section id="cara"><div class="wrap">
+<h2>Dari pabrik sampai pintu Anda, 9 tahap</h2>
+<p class="note" style="margin-bottom:28px">Setiap tahap bisa Anda cek sendiri di bagian Lacak barang.</p>
+<div class="steps" id="steps"></div>
+<p style="margin-top:16px"><b>Aturan kami:</b> uang tidak keluar ke pabrik sebelum Anda membayar barang, dan barang tidak diantar sebelum ongkir dan pajak lunas.</p>
+</div></section>
+
+<section id="jadwal" style="background:var(--sea)"><div class="wrap">
+<h2>Jadwal kontainer berikutnya</h2>
+<p class="note">Order yang lunas sebelum tanggal tutup muat ikut kontainer tersebut.</p>
+<div class="grid" id="kontainer"><p>Memuat jadwal…</p></div>
+</div></section>
+
+<section id="lacak"><div class="wrap two">
+<div>
+<h2>Lacak barang</h2>
+<p>Masukkan kode order dari invoice Anda dan 4 angka terakhir nomor WhatsApp yang terdaftar.</p>
+<form id="fTrack" class="f2">
+<div><label for="tKode">Kode order</label><input id="tKode" placeholder="NTP-2701-001" required autocomplete="off"></div>
+<div><label for="tWa">4 angka terakhir WA</label><input id="tWa" inputmode="numeric" maxlength="4" pattern="\d{4}" required autocomplete="off"></div>
+<div style="align-self:end"><button style="width:100%">Lacak</button></div>
+</form>
+</div>
+<div class="card" id="trackOut"><p>Hasil pelacakan tampil di sini.</p></div>
+</div></section>
+
+<section id="order"><div class="wrap two">
+<div>
+<h2>Minta penawaran</h2>
+<p>Isi singkat. Penawaran tertulis kami kirim dalam 1x24 jam di hari kerja.</p>
+<div id="leadOut"></div>
+</div>
+<form class="card" id="fLead">
+<div style="display:grid;gap:12px">
+<div class="f2"><div><label for="lNama">Nama Anda</label><input id="lNama" required maxlength="120"></div><div><label for="lUsaha">Nama usaha</label><input id="lUsaha" maxlength="120"></div></div>
+<div class="f2"><div><label for="lWa">Nomor WhatsApp</label><input id="lWa" inputmode="tel" required placeholder="08xxxxxxxxxx"></div><div><label for="lKota">Kota tujuan</label><input id="lKota" maxlength="80"></div></div>
+<div><label for="lBrg">Barang yang mau diimpor (link atau nama)</label><textarea id="lBrg" rows="2" required maxlength="600"></textarea></div>
+<div class="f2"><div><label for="lSup">Supplier di China</label><select id="lSup"><option>Sudah punya</option><option>Belum, tolong carikan pabrik</option></select></div>
+<div><label for="lCbm">Volume per bulan (CBM)</label><input id="lCbm" type="number" step="0.1" min="0" value="1"></div></div>
+<div class="f2"><div><label for="lNil">Nilai per order (¥)</label><input id="lNil" type="number" min="0" value="20000"></div>
+<div><label for="lLeg">Status perusahaan</label><select id="lLeg"><option value="NIB+PKP">Punya NIB/API dan PKP</option><option value="NIB">Punya NIB, belum PKP</option><option value="Belum ada">Belum ada / perorangan</option></select></div></div>
+<div><label for="lOem">Perlu merek sendiri (OEM)?</label><select id="lOem"><option value="false">Tidak</option><option value="true">Ya</option></select></div>
+<button type="submit" id="lBtn">Kirim permintaan</button>
+</div>
+</form>
+</div></section>
+
+<section id="testi"><div class="wrap">
+<h2>Kata klien kami</h2>
+<div class="grid">
+<div class="empty">Tempat testimoni klien 1, diisi ulasan asli klien setelah mendapat izin.</div>
+<div class="empty">Tempat testimoni klien 2.</div>
+<div class="empty">Tempat testimoni klien 3.</div>
+</div>
+</div></section>
+
+<section id="faq"><div class="wrap two">
+<div><h2>Pertanyaan yang sering ditanyakan</h2><p>Masih ragu? Tanya langsung lewat WhatsApp, konsultasi gratis.</p></div>
+<div id="faqList"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap grid">
+<div><div class="logo" style="color:var(--land)">NIETIEP</div><p>Jasa impor China ke Indonesia untuk bisnis: beli, bayar, QC, kirim sampai pintu.</p></div>
+<div><b>Layanan</b><br>Beli & Bayar<br>Sourcing Pabrik<br>Kirim All-in<br>Kirim Resmi<br>QC & OEM</div>
+<div><b>Kontak</b><br><span id="waText">WhatsApp</span><br><a href="admin.html">Masuk staf</a></div>
+</div></footer>
+
+<a class="btn wa" id="waFloat" href="#" target="_blank" rel="noopener">WhatsApp</a>
+
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

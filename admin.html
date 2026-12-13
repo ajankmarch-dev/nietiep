@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel staf NIETIEP</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="index.html">NIETIEP <small class="s" style="font-weight:400;font-size:15px">panel staf</small></a>
+<span style="flex:1"></span><span id="who" class="note"></span><button class="alt" id="btnOut" hidden>Keluar</button>
+</div></header>
+
+<main class="wrap" id="vLogin" style="max-width:440px;padding-block:48px">
+<h1>Masuk staf</h1>
+<form class="card" id="fLogin" style="display:grid;gap:12px">
+<div><label for="em">Email</label><input id="em" type="email" required autocomplete="username"></div>
+<div><label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password"></div>
+<button>Masuk</button>
+<div id="loginMsg"></div>
+</form>
+</main>
+
+<main class="wrap side" id="vApp" hidden>
+<nav aria-label="Menu staf" id="aNav">
+<button class="on" data-a="lead">Calon klien</button><button data-a="ord">Order & status</button><button data-a="kont">Kontainer</button>
+<button data-a="set" data-admin>Tarif & kurs</button><button data-a="staf" data-admin>Staf</button>
+</nav>
+<div><div id="aMsg"></div><div id="aOut"><p>Memuat…</p></div></div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
