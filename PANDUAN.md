@@ -100,3 +100,8 @@ Opsional: di Supabase, buka **Authentication**, lalu **URL Configuration**. Isi 
 | "Email atau password salah" | Periksa lagi akun di Authentication, lalu Users. Pastikan *Auto Confirm* dicentang. |
 | "Admin pertama sudah ada" | Sudah ada akun lain yang lebih dulu menjadi admin. Minta admin tersebut mendaftarkan email Anda di menu Staf. |
 | Tampilan lama masih muncul setelah update | Tekan Ctrl+Shift+R untuk memuat ulang tanpa cache |
+
+## Desain v2 (Desember 2026)
+- Gaya mengikuti acuan Pinterest "Logisco": foto besar, pita angka gelap, kartu layanan berfoto. Warna putih, merah #D7151E, hitam arang #15171C. Huruf Outfit + Inter.
+- Foto sementara diambil langsung dari Unsplash (gratis untuk bisnis). Untuk ganti dengan foto gudang/tim sendiri: taruh foto di folder `img/`, lalu ubah alamat foto di `index.html` (hero, tentang, pita angka, banner) dan daftar `FOTO` di `js/app.js` (kartu layanan).
+- Semua fungsi lama (kalkulator, lacak, formulir, panel staf) tetap sama; hanya tampilan yang berubah.

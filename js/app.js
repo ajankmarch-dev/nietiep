@@ -29,7 +29,17 @@
     ['Kirim Resmi atas Nama Sendiri', 'Perusahaan dengan NIB/API yang ingin PPN impor dikreditkan', 'Kami urus muat, kontainer, dan bea cukai atas nama perusahaan Anda; pajak dibayar sesuai PIB.'],
     ['QC & Inspeksi', 'Barang bernilai tinggi atau pabrik baru', 'Cek detail per SKU (ukuran, fungsi, kemasan) dan inspeksi sebelum muat dengan laporan foto.'],
     ['OEM / Private Label', 'Ingin punya merek sendiri', 'Logo, kemasan, manual berbahasa Indonesia, dan pendampingan SNI.']];
-  $('paket').innerHTML = paket.map(function (p) { return '<div class="card"><span class="tag">' + p[1] + '</span><h3>' + p[0] + '</h3><p>' + p[2] + '</p></div>'; }).join('');
+  var IKON = ['<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
+    '<path d="M2 20V9l6 4V9l6 4V5h8v15z"/><path d="M6 17h2M11 17h2M16 17h2"/>',
+    '<path d="M3 15h18l-2.5 5h-13zM6 15v-5h5v5M13 15V7h5v8"/>',
+    '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/>',
+    '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8.5 11l1.8 1.8L14 9"/>',
+    '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'];
+  // Foto sementara dari Unsplash (gratis untuk bisnis). Ganti dengan foto gudang/tim sendiri: taruh di folder img/ lalu ubah alamatnya di sini.
+  var FOTO = ['1664382953403-fc1ac77073a0', '1504941319307-771ebfa02a51', '1605745341112-85968b19335b', '1780940359464-3469e931dfe5', '1700727448575-6f1680cd7d75', '1587293852726-70cdb56c2866'];
+  var foto = function (id, w) { return 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=' + (w || 800) + '&q=70'; };
+  $('paket').innerHTML = paket.map(function (p, i) { return '<article class="svc"><div class="ph"><img src="' + foto(FOTO[i], 700) + '" alt="" loading="lazy"><span class="si"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + IKON[i] + '</svg></span></div>' +
+    '<div class="sb"><span class="tag">Layanan ' + (i + 1) + '</span><h3>' + p[0] + '</h3><p class="for">' + p[1] + '</p><p>' + p[2] + '</p><button class="more" data-go="order">Minta penawaran <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></article>'; }).join('');
   $('steps').innerHTML = STATUS.map(function (s, i) { return '<div><h3>' + s + '</h3><p>' + STATUS_INFO[i] + '</p></div>'; }).join('');
   var faq = [['Berapa minimum order?', function () { return 'All-in mulai ' + num(S.allin_min_cbm) + ' CBM. Jalur Resmi mulai ' + num(S.resmi_min_cbm) + ' CBM. Fee beli minimal ¥' + S.fee_min_yuan + '.'; }],
     ['Bagaimana biaya dihitung?', function () { return 'Harga barang + fee beli (' + S.fee_kecil + '% sampai ' + S.fee_kontrak + '%) + pajak China ' + S.pajak_china + '% dari harga barang dan fee + ongkir per CBM. Pakai kalkulator di atas untuk estimasi.'; }],
@@ -41,6 +51,7 @@
   function drawStatic() {
     $('kursTop').textContent = '¥1 = ' + rp(S.kurs);
     $('factAllin').textContent = 'Rp' + num(+(S.allin_per_cbm / 1e6).toFixed(2)) + ' jt/CBM';
+    if ($('heroAllin')) $('heroAllin').textContent = 'Rp' + num(+(S.allin_per_cbm / 1e6).toFixed(2)) + ' jt';
     $('faqList').innerHTML = faq.map(function (f) { return '<details><summary>' + f[0] + '</summary><p style="margin:8px 0 0">' + esc(f[1]()) + '</p></details>'; }).join('');
     var t = [['Fee Beli & Bayar', S.fee_kecil + '% di bawah ¥' + (+S.batas_kecil).toLocaleString('id-ID') + ' (min ¥' + S.fee_min_yuan + '); ' + S.fee_sedang + '% sampai ¥' + (+S.batas_besar).toLocaleString('id-ID') + '; ' + S.fee_besar + '% di atasnya; ' + S.fee_kontrak + '% klien kontrak'],
       ['Pajak China', S.pajak_china + '% dari (harga barang + fee), sesuai faktur'], ['Kurs', 'Kurs jual BCA hari pembayaran + Rp30 per ¥, dikunci saat Anda membayar'],
@@ -51,6 +62,7 @@
     $('tarif').innerHTML = t.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('');
     $('waText').textContent = S.wa_bisnis ? 'WhatsApp: +' + String(S.wa_bisnis).replace(/\D/g, '') : 'WhatsApp';
     $('waFloat').href = waLink('Halo ' + S.nama_usaha + ', saya ingin konsultasi impor.');
+    ['waHead', 'waAbout'].forEach(function (k) { if ($(k)) $(k).href = $('waFloat').href; });
   }
 
   // ---------- kalkulator ----------

@@ -35,7 +35,7 @@
     try { me = await rpc('saya'); } catch (e) { $('loginMsg').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; return; }
     $('who').textContent = me.email + (me.role ? ' · ' + me.role : ''); $('btnOut').hidden = false;
     if (!me.role) {
-      $('vLogin').innerHTML = me.staf_kosong
+      (document.querySelector('#vLogin .login-box') || $('vLogin')).innerHTML = me.staf_kosong
         ? '<h1>Admin pertama</h1><div class="card"><p>Belum ada admin. Jadikan akun ini admin pertama NIETIEP?</p><button id="btnAdmin">Jadikan saya admin</button><div id="loginMsg"></div></div>'
         : '<h1>Akses ditolak</h1><div class="card"><p>Akun ' + esc(me.email) + ' belum terdaftar sebagai staf. Minta admin menambahkan email ini di menu Staf.</p></div>';
       var b = $('btnAdmin'); if (b) b.addEventListener('click', async function () { try { await rpc('jadikan_saya_admin'); location.reload(); } catch (e) { $('loginMsg').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; } });
