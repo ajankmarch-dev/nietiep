@@ -56,8 +56,8 @@
 <div class="acts"><button class="btn lg" data-go="harga">Hitung biaya impor<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn lg glass" data-go="order">Minta penawaran</button></div>
 </div>
 <div class="hero-card">
-<small>All-in sampai Jabodetabek</small>
-<b id="heroAllin">Rp5,2 jt</b><span>per CBM · pajak impor termasuk</span>
+<small>All-in sampai Jabodetabek, mulai</small>
+<b id="heroAllin">Rp4,8 jt</b><span>per CBM · ongkir, pajak & fee, di luar harga barang. Final dihitung dari nilai barang & kode HS</span>
 <button class="link" data-go="harga">Hitung punya Anda →</button>
 </div>
 </div>
@@ -114,7 +114,7 @@
 <!-- KALKULATOR -->
 <section id="harga"><div class="wrap">
 <div class="sh"><span class="kicker">Harga transparan</span><h2>Kalkulator biaya impor</h2>
-<p>Hitung harga barang, fee, pajak, dan ongkir sampai Jabodetabek dalam hitungan detik.</p></div>
+<p>Hitung harga barang, ongkir, pajak, dan fee jasa sampai Jabodetabek dalam hitungan detik.</p></div>
 <div class="calcwrap">
 <div class="calc card">
 <label>Jalur kirim</label>
@@ -122,11 +122,12 @@
 <div class="f">
 <div><label for="cY">Harga barang (¥)</label><input id="cY" type="number" inputmode="decimal" value="20000" min="0"></div>
 <div><label for="cC">Volume (CBM)</label><input id="cC" type="number" inputmode="decimal" value="2" min="0" step="0.1"></div>
-<div><label for="cB">Bea masuk (%)</label><input id="cB" type="number" inputmode="decimal" value="0" min="0"></div>
+<div><label for="cB">Bea masuk Form E (%)</label><input id="cB" type="number" inputmode="decimal" value="0" min="0"></div>
 <div><label for="cQ">QC detail (jumlah SKU)</label><input id="cQ" type="number" inputmode="numeric" value="0" min="0"></div>
-<div class="full"><label for="cKt">Klien kontrak?</label><select id="cKt"><option value="0">Tidak</option><option value="1">Ya</option></select></div>
+<div><label for="cP">Status importir</label><select id="cP"><option value="2.5">Punya API (PPh 2,5%)</option><option value="7.5">Tanpa API (PPh 7,5%)</option></select></div>
+<div><label for="cCN">Siapa yang membeli?</label><select id="cCN"><option value="1">Dibelikan NIETIEP (+pajak China 13%)</option><option value="0">Supplier sendiri (Kirim saja)</option></select></div>
 </div>
-<p class="note info"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>Kurs memakai kurs hari ini. Bea masuk banyak barang 0% dengan Form E; kode HS dicek sebelum order.</span></p>
+<p class="note info"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>Kurs memakai kurs hari ini. Fee jasa 7% dihitung dari HPP sampai gudang. Bea masuk umumnya 0–5% dengan Form E; kode HS dicek sebelum order.</span></p>
 </div>
 <div class="result">
 <h3>Rincian estimasi</h3>
@@ -235,6 +236,6 @@
 
 <script src="js/config.js?v=20261213b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="js/app.js?v=20261213b"></script>
+<script src="js/app.js?v=20261213c"></script>
 </body>
 </html>

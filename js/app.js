@@ -13,7 +13,8 @@
   // Nilai bawaan, ditimpa oleh tabel Pengaturan di Supabase
   var S = { nama_usaha: 'NIETIEP', wa_bisnis: '', kurs: 2850, fee_kecil: 6, fee_sedang: 5, fee_besar: 4, fee_kontrak: 3, batas_kecil: 10000, batas_besar: 100000,
     fee_min_yuan: 300, pajak_china: 13, allin_per_cbm: 5200000, allin_min_cbm: 0.3, allin_batas_nilai: 15000000, allin_tambahan: 15,
-    resmi_per_cbm: 2400000, resmi_min_cbm: 1, fcl40: 108000000, ppn: 11, pph: 2.5, qc_per_sku: 500000, sourcing: 1500000 };
+    resmi_per_cbm: 2400000, resmi_min_cbm: 1, fcl40: 104000000, ppn: 11, pph: 2.5, qc_per_sku: 500000, sourcing: 1500000,
+    fee_jasa: 7, ongkir_per_cbm: 1500000, harga_promo_cbm: 4800000 };
   var STATUS = ['Penawaran disetujui', 'Dibayar ke pabrik', 'Produksi / dikirim pabrik', 'Di gudang China, lolos QC', 'Ongkir & pajak lunas', 'Di laut', 'Proses bea cukai', 'Dalam pengiriman', 'Diterima'];
   var STATUS_INFO = ['Penawaran tertulis disetujui, invoice barang + fee dikirim.', 'Tim China memesan dan membayar ke pabrik dalam RMB.', 'Pabrik memproduksi atau mengirim barang ke gudang kami.',
     'Barang dihitung, difoto, divideo, dan diukur CBM-nya.', 'Invoice ongkir & pajak dari CBM aktual sudah lunas.', 'Kontainer berangkat dengan dokumen ekspor lengkap.',
@@ -41,8 +42,8 @@
   $('paket').innerHTML = paket.map(function (p, i) { return '<article class="svc"><div class="ph"><img src="' + foto(FOTO[i], 700) + '" alt="" loading="lazy"><span class="si"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + IKON[i] + '</svg></span></div>' +
     '<div class="sb"><span class="tag">Layanan ' + (i + 1) + '</span><h3>' + p[0] + '</h3><p class="for">' + p[1] + '</p><p>' + p[2] + '</p><button class="more" data-go="order">Minta penawaran <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></article>'; }).join('');
   $('steps').innerHTML = STATUS.map(function (s, i) { return '<div><h3>' + s + '</h3><p>' + STATUS_INFO[i] + '</p></div>'; }).join('');
-  var faq = [['Berapa minimum order?', function () { return 'All-in mulai ' + num(S.allin_min_cbm) + ' CBM. Jalur Resmi mulai ' + num(S.resmi_min_cbm) + ' CBM. Fee beli minimal ¥' + S.fee_min_yuan + '.'; }],
-    ['Bagaimana biaya dihitung?', function () { return 'Harga barang + fee beli (' + S.fee_kecil + '% sampai ' + S.fee_kontrak + '%) + pajak China ' + S.pajak_china + '% dari harga barang dan fee + ongkir per CBM. Pakai kalkulator di atas untuk estimasi.'; }],
+  var faq = [['Berapa minimum order?', function () { return 'All-in mulai ' + num(S.allin_min_cbm) + ' CBM. Jalur Resmi mulai ' + num(S.resmi_min_cbm) + ' CBM. Fee jasa ' + S.fee_jasa + '% dari total biaya sampai gudang.'; }],
+    ['Bagaimana biaya dihitung?', function () { return 'Harga barang + ongkir ' + rp(S.ongkir_per_cbm) + '/CBM + pajak impor sesuai kode HS, lalu fee jasa ' + S.fee_jasa + '% dari total itu. Pakai kalkulator di atas untuk estimasi.'; }],
     ['Kenapa ada pajak China?', function () { return 'Kami membeli dengan faktur resmi, jadi nilai pabean sah dan barang aman di bea cukai.'; }],
     ['Berapa lama sampai?', function () { return 'Setelah barang masuk gudang China, barang ikut kontainer terdekat. Lihat jadwal kontainer untuk tanggal tutup muat dan estimasi tiba.'; }],
     ['Bagaimana kalau barang rusak atau kurang?', function () { return 'Laporkan paling lambat 3 hari setelah diterima, disertai video unboxing.'; }],
@@ -50,14 +51,15 @@
 
   function drawStatic() {
     $('kursTop').textContent = '¥1 = ' + rp(S.kurs);
-    $('factAllin').textContent = 'Rp' + num(+(S.allin_per_cbm / 1e6).toFixed(2)) + ' jt/CBM';
-    if ($('heroAllin')) $('heroAllin').textContent = 'Rp' + num(+(S.allin_per_cbm / 1e6).toFixed(2)) + ' jt';
+    $('factAllin').textContent = 'Rp' + num(+(S.harga_promo_cbm / 1e6).toFixed(2)) + ' jt/CBM';
+    if ($('heroAllin')) $('heroAllin').textContent = 'Rp' + num(+(S.harga_promo_cbm / 1e6).toFixed(2)) + ' jt';
     $('faqList').innerHTML = faq.map(function (f) { return '<details><summary>' + f[0] + '</summary><p style="margin:8px 0 0">' + esc(f[1]()) + '</p></details>'; }).join('');
-    var t = [['Fee Beli & Bayar', S.fee_kecil + '% di bawah ¥' + (+S.batas_kecil).toLocaleString('id-ID') + ' (min ¥' + S.fee_min_yuan + '); ' + S.fee_sedang + '% sampai ¥' + (+S.batas_besar).toLocaleString('id-ID') + '; ' + S.fee_besar + '% di atasnya; ' + S.fee_kontrak + '% klien kontrak'],
-      ['Pajak China', S.pajak_china + '% dari (harga barang + fee), sesuai faktur'], ['Kurs', 'Kurs jual BCA hari pembayaran + Rp30 per ¥, dikunci saat Anda membayar'],
-      ['Kirim All-in Jabodetabek', rp(S.allin_per_cbm) + '/CBM, min ' + num(S.allin_min_cbm) + ' CBM, pajak impor termasuk s.d. nilai ' + rp(S.allin_batas_nilai) + '/CBM'],
-      ['Tambahan nilai (All-in)', S.allin_tambahan + '% dari nilai di atas ' + rp(S.allin_batas_nilai) + '/CBM'],
-      ['Kirim Resmi LCL', rp(S.resmi_per_cbm) + '/CBM, min ' + num(S.resmi_min_cbm) + ' CBM, pajak sesuai PIB'], ['Kirim Resmi 40ft', 'Mulai ' + rp(S.fcl40) + ' per kontainer'],
+    var t = [['Fee jasa titip impor', S.fee_jasa + '% dari HPP sampai gudang (harga barang + ongkir + pajak)'],
+      ['Ongkir laut + darat', rp(S.ongkir_per_cbm) + '/CBM sampai Jabodetabek, min ' + num(S.allin_min_cbm) + ' CBM'],
+      ['Pajak impor (All-in)', 'Bea masuk sesuai kode HS (umumnya 0–5% dengan Form E), PPN ' + S.ppn + '%, PPh 2,5% (punya API) atau 7,5–10% (tanpa API). Dihitung dan dibayarkan oleh kami.'],
+      ['Rata-rata All-in', 'Mulai ' + rp(S.harga_promo_cbm) + '/CBM di luar harga barang. Tagihan final dihitung dari nilai barang dan kode HS.'],
+      ['Pajak China', S.pajak_china + '% dari harga barang bila kami yang membelikan (faktur resmi)'], ['Kurs', 'Kurs jual BCA hari pembayaran + Rp30 per ¥, dikunci saat Anda membayar'],
+      ['Kirim Resmi LCL', 'Ongkir ' + rp(S.ongkir_per_cbm) + '/CBM, min ' + num(S.resmi_min_cbm) + ' CBM + fee ' + S.fee_jasa + '%; pajak dibayar sendiri sesuai PIB'], ['Kontainer penuh 40ft', 'Mulai ' + rp(S.fcl40) + ' per kontainer'],
       ['Sourcing Pabrik', rp(S.sourcing) + ' per produk, dipotong dari fee bila jadi order'], ['QC dasar / QC detail', 'Gratis / ' + rp(S.qc_per_sku) + ' per SKU'], ['Simpan di gudang China', 'Gratis 30 hari'], ['Di luar Jabodetabek', 'Ongkir lanjutan sesuai ekspedisi']];
     $('tarif').innerHTML = t.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('');
     $('waText').textContent = S.wa_bisnis ? 'WhatsApp: +' + String(S.wa_bisnis).replace(/\D/g, '') : 'WhatsApp';
@@ -68,34 +70,27 @@
   // ---------- kalkulator ----------
   var jalur = 'allin', lastTxt = '';
   function hitung() {
-    var Y = +$('cY').value || 0, C = +$('cC').value || 0, K = +S.kurs, B = (+$('cB').value || 0) / 100, Q = +$('cQ').value || 0, kon = $('cKt').value === '1';
-    var pct = kon ? +S.fee_kontrak : Y < +S.batas_kecil ? +S.fee_kecil : Y <= +S.batas_besar ? +S.fee_sedang : +S.fee_besar;
-    var feeY = Y * pct / 100; if (!kon && Y > 0 && Y < +S.batas_kecil) feeY = Math.max(feeY, +S.fee_min_yuan);
-    var taxY = (Y + feeY) * S.pajak_china / 100, brg = Y * K, fee = feeY * K, tax = taxY * K, nilai = brg + fee + tax;
-    var rows = [['Harga barang ¥' + Y.toLocaleString('id-ID'), brg], ['Fee beli ' + pct + '%', fee], ['Pajak China ' + S.pajak_china + '%', tax]];
-    if (jalur === 'allin') {
-      var c = Math.max(C, +S.allin_min_cbm), per = C ? nilai / C : 0, lebih = Math.max(0, per - S.allin_batas_nilai) * C * S.allin_tambahan / 100, bm = brg * B;
-      rows.push(['Kirim All-in ' + num(c) + ' CBM', S.allin_per_cbm * c]);
-      if (lebih) rows.push(['Tambahan nilai (nilai ' + rp(per) + '/CBM)', lebih]);
-      if (bm) rows.push(['Bea masuk ' + num(B * 100) + '%', bm]);
-      rows.push(['PPN & PPh impor', 'termasuk']);
-    } else {
-      var c2 = Math.max(C, +S.resmi_min_cbm), ong = S.resmi_per_cbm * c2, cif = nilai + ong, bm2 = cif * B, pj = (cif + bm2) * (+S.ppn + +S.pph) / 100;
-      rows.push(['Kirim Resmi ' + num(c2) + ' CBM', ong]);
-      if (bm2) rows.push(['Bea masuk ' + num(B * 100) + '%', bm2]);
-      rows.push(['PPN ' + S.ppn + '% & PPh ' + num(S.pph) + '% (estimasi PIB)', pj]);
-    }
+    var Y = +$('cY').value || 0, C = +$('cC').value || 0, K = +S.kurs, B = (+$('cB').value || 0) / 100, Q = +$('cQ').value || 0, P = (+$('cP').value || 0) / 100, beli = $('cCN').value === '1';
+    var brg = Y * K, cn = beli ? brg * S.pajak_china / 100 : 0, c = Math.max(C, jalur === 'allin' ? +S.allin_min_cbm : +S.resmi_min_cbm), ong = S.ongkir_per_cbm * c;
+    var rows = [['Harga barang ¥' + Y.toLocaleString('id-ID'), brg]];
+    if (cn) rows.push(['Pajak China ' + S.pajak_china + '% (faktur resmi)', cn]);
+    rows.push(['Ongkir laut + darat ' + num(c) + ' CBM', ong]);
+    var cif = brg + cn + ong, bm = cif * B, ppn = (cif + bm) * S.ppn / 100, pph = (cif + bm) * P;
+    if (jalur === 'allin') { if (bm) rows.push(['Bea masuk ' + num(B * 100) + '% (Form E)', bm]); rows.push(['PPN impor ' + S.ppn + '%', ppn]); rows.push(['PPh impor ' + num(P * 100) + '%', pph]); }
     if (Q) rows.push(['QC detail ' + Q + ' SKU', Q * S.qc_per_sku]);
-    var tot = rows.reduce(function (a, r) { return a + (typeof r[1] === 'number' ? r[1] : 0); }, 0);
+    var hpp = rows.reduce(function (a, r) { return a + r[1]; }, 0), fee = hpp * S.fee_jasa / 100;
+    rows.push(['Fee jasa ' + S.fee_jasa + '% dari HPP', fee]);
+    if (jalur === 'resmi') rows.push(['Bea masuk, PPN & PPh: dibayar sendiri sesuai PIB', '±' + rp(bm + ppn + pph)]);
+    var tot = hpp + fee;
     var v = function (x) { return typeof x === 'number' ? rp(x) : x; };
     $('rinci').innerHTML = rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="n">' + esc(v(r[1])) + '</td></tr>'; }).join('') +
       '<tr class="total"><td>Total estimasi</td><td class="n" style="color:var(--mag)">' + rp(tot) + '</td></tr>';
-    $('perCbm').textContent = C ? 'Setara ' + rp(tot / C) + ' per CBM.' + (jalur === 'resmi' ? ' Klien PKP dapat mengkreditkan PPN impor.' : '') : '';
+    $('perCbm').textContent = C ? 'Di luar harga barang setara ' + rp((tot - brg - cn) / C) + ' per CBM. Tagihan final dihitung dari nilai barang, kode HS, dan CBM aktual.' + (jalur === 'resmi' ? ' Klien PKP dapat mengkreditkan PPN impor.' : '') : '';
     lastTxt = 'Halo ' + S.nama_usaha + ', saya minta penawaran.\nJalur: ' + (jalur === 'allin' ? 'All-in' : 'Resmi') + ', volume ' + num(C) + ' CBM\n' +
       rows.map(function (r) { return '• ' + r[0] + ': ' + v(r[1]); }).join('\n') + '\nTotal estimasi: ' + rp(tot);
     $('waCalc').href = waLink(lastTxt);
   }
-  ['cY', 'cC', 'cB', 'cQ', 'cKt'].forEach(function (i) { $(i).addEventListener('input', hitung); });
+  ['cY', 'cC', 'cB', 'cQ', 'cP', 'cCN'].forEach(function (i) { $(i).addEventListener('input', hitung); });
   $('jalur').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; jalur = b.dataset.j;
     Array.prototype.forEach.call($('jalur').children, function (x) { x.classList.toggle('on', x === b); }); hitung(); });
   $('cpCalc').addEventListener('click', function (e) { var btn = e.target;

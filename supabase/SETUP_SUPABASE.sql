@@ -109,13 +109,21 @@ INSERT INTO "Pengaturan" ("Kunci","Nilai","Keterangan","Publik") VALUES
  ('allin_tambahan','15','Tambahan % atas nilai di atas batas',true),
  ('resmi_per_cbm','2400000','Kirim Resmi LCL (Rp/CBM)',true),
  ('resmi_min_cbm','1','Minimal CBM Resmi',true),
- ('fcl40','108000000','Kirim Resmi kontainer 40ft mulai (Rp)',true),
+ ('fcl40','104000000','Kirim Resmi kontainer 40ft mulai (Rp)',true),
  ('ppn','11','PPN impor %',true),
  ('pph','2.5','PPh 22 impor %',true),
  ('qc_per_sku','500000','QC detail per SKU (Rp)',true),
  ('sourcing','1500000','Sourcing pabrik per produk (Rp)',true),
- ('biaya_riil_per_cbm','1600000','INTERNAL: biaya riil ongkir per CBM',false)
+ ('biaya_riil_per_cbm','1600000','INTERNAL: biaya riil ongkir per CBM',false),
+ ('fee_jasa','7','Fee jasa titip impor % dari HPP sampai gudang',true),
+ ('ongkir_per_cbm','1500000','Ongkir laut + darat sampai gudang (Rp/CBM)',true),
+ ('harga_promo_cbm','4800000','Harga tampilan beranda: All-in mulai (Rp/CBM)',true)
 ON CONFLICT ("Kunci") DO NOTHING;
+
+-- Penyesuaian tarif 13 Des 2026 (hanya mengubah nilai lama bawaan, tidak menimpa ubahan Anda)
+UPDATE "Pengaturan" SET "Nilai"='104000000' WHERE "Kunci"='fcl40' AND "Nilai"='108000000';
+UPDATE "Pengaturan" SET "Keterangan"='(tidak dipakai lagi, diganti fee_jasa)' , "Publik"=false
+ WHERE "Kunci" IN ('fee_kecil','fee_sedang','fee_besar','fee_kontrak','batas_kecil','batas_besar','fee_min_yuan');
 
 -- ---------- 4. Fungsi bantu & keamanan ----------
 CREATE OR REPLACE FUNCTION public.status_label(s integer) RETURNS text LANGUAGE sql IMMUTABLE AS $$
