@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261213b">
+<link rel="stylesheet" href="css/style.css?v=20261214a">
 </head>
 <body>
 <div class="demo" id="demoBar" hidden>Mode demo: kunci Supabase belum diisi di js/config.js, jadi data belum tersimpan.</div>
@@ -27,7 +27,7 @@
 <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5V20H3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M7 20v-6h10v6M7 17h10" stroke="#fff" stroke-width="2" fill="none"/></svg></span>
 <span>NIETIEP<small>China · Indonesia</small></span></a>
 <nav class="menu" aria-label="Menu situs">
-<button data-go="layanan">Layanan</button><button data-go="harga">Harga</button><button data-go="cara">Cara kerja</button><button data-go="jadwal">Jadwal</button><button data-go="lacak">Lacak barang</button><button data-go="faq">FAQ</button>
+<button data-go="layanan">Layanan</button><button data-go="titip">Titip beli 1688</button><button data-go="harga">Harga</button><button data-go="cara">Cara kerja</button><button data-go="jadwal">Jadwal</button><button data-go="lacak">Lacak barang</button><button data-go="faq">FAQ</button>
 </nav>
 <a class="callbox hide-m" id="waHead" href="#" target="_blank" rel="noopener"><span class="ci"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg></span><span><small>Konsultasi gratis</small><b>Chat WhatsApp</b></span></a>
 <button class="btn cut" data-go="order">Minta penawaran</button>
@@ -35,6 +35,7 @@
 </div>
 <nav class="mnav" id="mnav" aria-label="Menu HP" hidden><div class="wrap">
 <button data-go="layanan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Layanan</button>
+<button data-go="titip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2M9 20h.01M18 20h.01"/></svg>Titip beli 1688</button>
 <button data-go="harga"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Harga & kalkulator</button>
 <button data-go="cara"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Cara kerja</button>
 <button data-go="jadwal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Jadwal kontainer</button>
@@ -109,6 +110,22 @@
 <div class="sh"><span class="kicker">Layanan kami</span><h2>Pilih dari kondisi Anda sekarang</h2>
 <p>Sudah punya link 1688 atau kontak pabrik? Mulai dari Beli & Bayar. Belum punya supplier? Mulai dari Sourcing Pabrik.</p></div>
 <div class="grid g3" id="paket"></div>
+</div></section>
+
+<!-- TITIP BELI 1688 -->
+<section id="titip"><div class="wrap">
+<div class="titip">
+<div class="ph"><img src="https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1100&q=70" alt="Gudang barang impor" loading="lazy">
+<div class="cap"><span>Titip beli</span><b>Produk pilihan Anda.<br>Kami bantu belinya.</b></div></div>
+<div class="tx">
+<span class="kicker">Titip beli 1688</span>
+<h2>Ketemu barang yang cocok? Mulai dari sana.</h2>
+<p class="muted">Kirim link produknya, kami hitungkan harga per pcs sampai gudang Anda, lalu kami urus sampai barang tiba.</p>
+<div class="chips"><span>1688</span><span>Alibaba</span><span>Taobao</span><span>Produk custom</span></div>
+<ul class="ticks"><li>Komunikasi dan pembelian ke supplier</li><li>Pengecekan barang di gudang China</li><li>Bea cukai sampai alamat Anda</li></ul>
+<a class="btn lg c1688" href="https://1688catalog.com/" target="_blank" rel="noopener">Cari Produk di Katalog 1688<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+<a class="link-arrow" href="cari.html#form">Sudah punya link? Mulai Titip Beli<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div></div>
 </div></section>
 
 <!-- KALKULATOR -->
@@ -226,7 +243,7 @@
 <div class="wrap fcols">
 <div><div class="logo"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5V20H3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M7 20v-6h10v6M7 17h10" stroke="#fff" stroke-width="2" fill="none"/></svg></span><span>NIETIEP<small>China · Indonesia</small></span></div><p>Jasa impor China ke Indonesia untuk bisnis: beli, bayar, QC, kirim sampai pintu.</p></div>
 <div><b>Layanan</b><a href="#layanan">Beli & Bayar</a><a href="#layanan">Sourcing Pabrik</a><a href="#layanan">Kirim All-in</a><a href="#layanan">Kirim Resmi</a><a href="#layanan">QC & OEM</a></div>
-<div><b>Bantuan</b><a href="#harga">Kalkulator biaya</a><a href="#lacak">Lacak barang</a><a href="#jadwal">Jadwal kontainer</a><a href="#faq">FAQ</a></div>
+<div><b>Bantuan</b><a href="cari.html">Titip beli 1688</a><a href="cari.html#lihat">Cek penawaran</a><a href="#harga">Kalkulator biaya</a><a href="#lacak">Lacak barang</a><a href="#jadwal">Jadwal kontainer</a><a href="#faq">FAQ</a></div>
 <div><b>Kontak</b><span id="waText">WhatsApp</span><a href="admin.html">Masuk staf</a></div>
 </div>
 <div class="wrap copy">© NIETIEP · Impor resmi China ke Indonesia</div>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Titip beli dari 1688 · NIETIEP</title>
+<meta name="description" content="Temukan produk di 1688, tempel linknya, dan NIETIEP menghitung harga per pcs sampai gudang Anda: barang, ongkir, pajak, dan fee jasa.">
+<meta name="theme-color" content="#D7151E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261214a">
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Mode demo: kunci Supabase belum diisi di js/config.js, jadi data belum tersimpan.</div>
+<header class="top"><div class="wrap">
+<a class="logo" href="index.html" aria-label="NIETIEP beranda"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5V20H3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M7 20v-6h10v6M7 17h10" stroke="#fff" stroke-width="2" fill="none"/></svg></span><span>NIETIEP<small>China · Indonesia</small></span></a>
+<span style="flex:1"></span>
+<a class="btn alt hide-m" href="index.html#harga" style="margin-right:10px">Kalkulator</a>
+<a class="btn cut" href="#lihat">Cek penawaran</a>
+</div></header>
+
+<main>
+<section class="pnhero"><div class="wrap two">
+<div>
+<span class="kicker">Titip beli 1688</span>
+<h1>Ketemu barang di 1688? Kirim linknya, kami hitungkan sampai gudang Anda.</h1>
+<p class="muted">Kami yang menghubungi supplier, membeli, mengecek di gudang China, dan mengurus bea cukai. Anda menerima harga per pcs yang sudah termasuk ongkir, pajak, dan fee jasa.</p>
+<a class="btn lg c1688" href="https://1688catalog.com/" target="_blank" rel="noopener">Cari Produk di Katalog 1688<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+<a class="link-arrow" href="#form">Sudah punya link? Mulai Titip Beli<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+<div class="card">
+<h3>Cari langsung di 1688.com</h3>
+<p>Ketik nama barang. Hasil paling banyak muncul bila kata kuncinya dalam bahasa Mandarin.</p>
+<form class="srch" id="fCari"><input id="kw" placeholder="contoh: 保温杯 (botol termos)" aria-label="Kata kunci produk"><button class="btn">Cari di 1688</button></form>
+<p class="note" style="margin-top:12px">Belum tahu bahasa Mandarinnya? <a id="trLink" href="https://translate.google.com/?sl=id&tl=zh-CN" target="_blank" rel="noopener">Terjemahkan dulu</a>. Di aplikasi 1688 Anda juga bisa mencari dengan foto.</p>
+<ol class="note" style="margin:14px 0 0;padding-left:20px">
+<li>Pilih produk, lalu salin link halamannya.</li>
+<li>Tempel link dan jumlahnya di form di bawah.</li>
+<li>Penawaran harga per pcs kami kirim lewat WhatsApp dalam 1x24 jam kerja.</li>
+</ol>
+</div>
+</div></section>
+
+<section id="form"><div class="wrap">
+<div class="sh"><span class="kicker">Mulai titip beli</span><h2>Tempel link produk</h2>
+<p>Satu baris untuk satu produk atau varian. Bisa sampai 30 produk sekaligus.</p></div>
+<form id="fPn" class="card">
+<div id="items"></div>
+<div class="row" style="margin:14px 0 24px"><button type="button" class="alt" id="addIt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah produk</button>
+<span class="note">Tip: tempel beberapa link sekaligus (satu link per baris) dan baris baru otomatis dibuat.</span></div>
+<div class="f2">
+<div><label for="pNama">Nama Anda</label><input id="pNama" required maxlength="120"></div>
+<div><label for="pUsaha">Nama usaha</label><input id="pUsaha" maxlength="120"></div>
+<div><label for="pWa">Nomor WhatsApp</label><input id="pWa" inputmode="tel" required placeholder="08xxxxxxxxxx"></div>
+<div><label for="pKota">Kota tujuan</label><input id="pKota" maxlength="80"></div>
+<div><label for="pLeg">Status perusahaan</label><select id="pLeg"><option value="NIB+API">Punya NIB/API</option><option value="Belum ada">Belum ada / perorangan</option></select></div>
+<div><label for="pCat">Catatan (warna, merek sendiri, target harga)</label><input id="pCat" maxlength="1000"></div>
+</div>
+<button class="btn lg" id="pBtn" style="margin-top:20px">Kirim untuk dihitung</button>
+<div id="pOut"></div>
+</form>
+</div></section>
+
+<section id="lihat" class="soft"><div class="wrap two" style="align-items:start">
+<div><span class="kicker">Cek penawaran</span><h2>Lihat dan setujui penawaran</h2>
+<p class="muted">Masukkan kode permintaan (PN-…) dan 4 angka terakhir nomor WhatsApp Anda.</p>
+<form id="fLihat" class="card track">
+<div><label for="vKode">Kode permintaan</label><input id="vKode" placeholder="PN-2612-001" required autocomplete="off"></div>
+<div><label for="vWa">4 angka terakhir WA</label><input id="vWa" inputmode="numeric" maxlength="4" pattern="\d{4}" required autocomplete="off" placeholder="1234"></div>
+<button class="btn">Lihat</button>
+</form></div>
+<div class="card" id="vOut"><div class="emp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><p>Penawaran Anda tampil di sini.</p></div></div>
+</div></section>
+</main>
+
+<footer><div class="wrap copy">© NIETIEP · Impor resmi China ke Indonesia · <a href="index.html">Beranda</a></div></footer>
+<a class="wa show" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="Chat WhatsApp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.3 7.9L3 21l1.1-4.6A9 9 0 1 1 21 12z"/></svg><span>Chat WhatsApp</span></a>
+
+<script src="js/config.js?v=20261213b"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="js/cari.js?v=20261214a"></script>
+</body>
+</html>

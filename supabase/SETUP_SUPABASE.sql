@@ -8,6 +8,7 @@
 CREATE SEQUENCE IF NOT EXISTS seq_lead;
 CREATE SEQUENCE IF NOT EXISTS seq_order;
 CREATE SEQUENCE IF NOT EXISTS seq_kontainer;
+CREATE SEQUENCE IF NOT EXISTS seq_permintaan;
 
 CREATE OR REPLACE FUNCTION public.kode_baru(p_prefix text, p_seq text, p_pakai_bulan boolean DEFAULT false, p_digit int DEFAULT 4)
 RETURNS text LANGUAGE sql VOLATILE AS $$
@@ -90,6 +91,30 @@ CREATE INDEX IF NOT EXISTS idx_riwayat_order ON "Riwayat_Status" ("Kode_Order");
 CREATE INDEX IF NOT EXISTS idx_order_kontainer ON "Order_Impor" ("Kontainer");
 CREATE INDEX IF NOT EXISTS idx_lead_waktu ON "Calon_Klien" ("Waktu" DESC);
 
+-- Permintaan titip beli dari link 1688 (klien tempel link, staf hitung penawaran)
+CREATE TABLE IF NOT EXISTS "Permintaan_Produk" (
+  "Kode"          text PRIMARY KEY DEFAULT public.kode_baru('PN','seq_permintaan',true,3),
+  "Waktu"         timestamptz DEFAULT now(),
+  "Nama"          text DEFAULT '',
+  "Usaha"         text DEFAULT '',
+  "WA"            text DEFAULT '',
+  "Kota"          text DEFAULT '',
+  "Legalitas"     text DEFAULT '',
+  "Catatan"       text DEFAULT '',          -- catatan dari klien
+  "Item"          jsonb DEFAULT '[]',       -- [{link,nama,varian,qty}] dari klien
+  "Status"        text DEFAULT 'Baru',      -- Baru, Dihitung, Dikirim, Disetujui, Jadi order, Batal
+  "Hitung"        jsonb DEFAULT '{}',       -- INTERNAL: rincian biaya staf (tidak pernah tampil ke klien)
+  "Penawaran"     jsonb DEFAULT '[]',       -- yang dilihat klien: harga per pcs & subtotal
+  "Total"         numeric DEFAULT 0,
+  "CBM"           numeric DEFAULT 0,
+  "Berlaku"       date,
+  "Catatan_Klien" text DEFAULT '',          -- catatan staf untuk klien
+  "Kode_Order"    text DEFAULT '',
+  "Disetujui"     timestamptz,
+  "Diubah"        timestamptz DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_pn_waktu ON "Permintaan_Produk" ("Waktu" DESC);
+
 -- ---------- 3. Pengaturan awal (tidak menimpa yang sudah diubah) ----------
 INSERT INTO "Pengaturan" ("Kunci","Nilai","Keterangan","Publik") VALUES
  ('nama_usaha','NIETIEP','Nama usaha di situs',true),
@@ -156,21 +181,21 @@ $$;
 
 -- ---------- 5. Keamanan baris (RLS) ----------
 DO $$ DECLARE t text; BEGIN
-  FOREACH t IN ARRAY ARRAY['Staf','Pengaturan','Calon_Klien','Kontainer','Order_Impor','Riwayat_Status'] LOOP
+  FOREACH t IN ARRAY ARRAY['Staf','Pengaturan','Calon_Klien','Kontainer','Order_Impor','Riwayat_Status','Permintaan_Produk'] LOOP
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
   END LOOP; END $$;
 
 DO $$ DECLARE p record; BEGIN
   FOR p IN SELECT policyname, tablename FROM pg_policies WHERE schemaname = 'public'
-           AND tablename IN ('Staf','Pengaturan','Calon_Klien','Kontainer','Order_Impor','Riwayat_Status') LOOP
+           AND tablename IN ('Staf','Pengaturan','Calon_Klien','Kontainer','Order_Impor','Riwayat_Status','Permintaan_Produk') LOOP
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', p.policyname, p.tablename);
   END LOOP; END $$;
 
 -- Browser tidak boleh menulis langsung; semua tulis lewat fungsi di bawah.
-REVOKE ALL ON "Staf","Pengaturan","Calon_Klien","Kontainer","Order_Impor","Riwayat_Status" FROM anon, authenticated;
-GRANT SELECT ON "Staf","Pengaturan","Calon_Klien","Kontainer","Order_Impor","Riwayat_Status" TO authenticated;
-GRANT ALL ON "Staf","Pengaturan","Calon_Klien","Kontainer","Order_Impor","Riwayat_Status" TO service_role;
-REVOKE ALL ON SEQUENCE seq_lead, seq_order, seq_kontainer FROM anon, authenticated;
+REVOKE ALL ON "Staf","Pengaturan","Calon_Klien","Kontainer","Order_Impor","Riwayat_Status","Permintaan_Produk" FROM anon, authenticated;
+GRANT SELECT ON "Staf","Pengaturan","Calon_Klien","Kontainer","Order_Impor","Riwayat_Status","Permintaan_Produk" TO authenticated;
+GRANT ALL ON "Staf","Pengaturan","Calon_Klien","Kontainer","Order_Impor","Riwayat_Status","Permintaan_Produk" TO service_role;
+REVOKE ALL ON SEQUENCE seq_lead, seq_order, seq_kontainer, seq_permintaan FROM anon, authenticated;
 
 CREATE POLICY baca_staf        ON "Staf"           FOR SELECT TO authenticated USING ((SELECT public.is_staf()) OR lower("Email") = (SELECT public.app_email()));
 CREATE POLICY baca_pengaturan  ON "Pengaturan"     FOR SELECT TO authenticated USING ((SELECT public.is_staf()));
@@ -178,6 +203,7 @@ CREATE POLICY baca_lead        ON "Calon_Klien"    FOR SELECT TO authenticated U
 CREATE POLICY baca_kontainer   ON "Kontainer"      FOR SELECT TO authenticated USING ((SELECT public.is_staf()));
 CREATE POLICY baca_order       ON "Order_Impor"    FOR SELECT TO authenticated USING ((SELECT public.is_staf()));
 CREATE POLICY baca_riwayat     ON "Riwayat_Status" FOR SELECT TO authenticated USING ((SELECT public.is_staf()));
+CREATE POLICY baca_permintaan  ON "Permintaan_Produk" FOR SELECT TO authenticated USING ((SELECT public.is_staf()));
 
 -- ---------- 6. Fungsi untuk pengunjung (tanpa login) ----------
 CREATE OR REPLACE FUNCTION public.public_config() RETURNS json
@@ -352,13 +378,112 @@ BEGIN
   VALUES (upper(btrim(p_kode)), p_status, public.potong(p_catatan,500), public.app_email());
 END $$;
 
+-- ---------- 7b. Titip beli dari link 1688 ----------
+CREATE OR REPLACE FUNCTION public.kirim_permintaan(p jsonb) RETURNS json
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE v_wa text := regexp_replace(coalesce(p->>'wa',''),'\D','','g'); v_item jsonb := '[]'; it jsonb; v_link text; v_kode text;
+BEGIN
+  IF public.potong(p->>'nama',120) = '' THEN RAISE EXCEPTION 'Nama wajib diisi.'; END IF;
+  IF v_wa !~ '^\d{9,15}$' THEN RAISE EXCEPTION 'Nomor WhatsApp tidak valid.'; END IF;
+  IF jsonb_typeof(p->'item') <> 'array' THEN RAISE EXCEPTION 'Daftar produk kosong.'; END IF;
+  IF (SELECT count(*) FROM "Permintaan_Produk" WHERE "WA" = v_wa AND "Waktu" > now() - interval '1 hour') >= 3 THEN
+    RAISE EXCEPTION 'Permintaan dari nomor ini sudah kami terima. Tim kami akan menghubungi Anda.'; END IF;
+  FOR it IN SELECT * FROM jsonb_array_elements(p->'item') LOOP
+    v_link := public.potong(it->>'link',500);
+    IF v_link <> '' AND v_link !~* '^https?://' THEN v_link := ''; END IF;
+    IF v_link = '' AND public.potong(it->>'nama',200) = '' THEN CONTINUE; END IF;
+    v_item := v_item || jsonb_build_object('link', v_link, 'nama', public.potong(it->>'nama',200),
+      'varian', public.potong(it->>'varian',200),
+      'qty', least(greatest(coalesce(nullif(regexp_replace(coalesce(it->>'qty',''),'[^0-9]','','g'),'')::numeric,0),0),10000000));
+  END LOOP;
+  IF jsonb_array_length(v_item) = 0 THEN RAISE EXCEPTION 'Isi minimal satu produk (link 1688 atau nama barang).'; END IF;
+  IF jsonb_array_length(v_item) > 30 THEN RAISE EXCEPTION 'Maksimal 30 produk per permintaan.'; END IF;
+  INSERT INTO "Permintaan_Produk" ("Nama","Usaha","WA","Kota","Legalitas","Catatan","Item")
+  VALUES (public.potong(p->>'nama',120), public.potong(p->>'usaha',120), v_wa, public.potong(p->>'kota',80),
+          public.potong(p->>'legalitas',40), public.potong(p->>'catatan',1000), v_item)
+  RETURNING "Kode" INTO v_kode;
+  RETURN json_build_object('kode', v_kode, 'jumlah', jsonb_array_length(v_item));
+END $$;
+
+-- Klien melihat penawarannya: wajib kode + 4 digit terakhir WA. Rincian biaya internal tidak ikut.
+CREATE OR REPLACE FUNCTION public.lihat_penawaran(p_kode text, p_wa4 text) RETURNS json
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT json_build_object('kode', x."Kode", 'nama', x."Nama", 'status', x."Status", 'waktu', x."Waktu", 'item', x."Item",
+    'siap', x."Status" IN ('Dikirim','Disetujui','Jadi order'),
+    'penawaran', CASE WHEN x."Status" IN ('Dikirim','Disetujui','Jadi order') THEN x."Penawaran" ELSE '[]'::jsonb END,
+    'total', CASE WHEN x."Status" IN ('Dikirim','Disetujui','Jadi order') THEN x."Total" END,
+    'cbm', CASE WHEN x."Status" IN ('Dikirim','Disetujui','Jadi order') THEN x."CBM" END,
+    'berlaku', x."Berlaku", 'catatan', x."Catatan_Klien", 'kode_order', x."Kode_Order")
+  FROM "Permintaan_Produk" x
+  WHERE x."Kode" = upper(btrim(p_kode)) AND length(btrim(coalesce(p_wa4,''))) = 4
+    AND right(x."WA", 4) = btrim(p_wa4)
+  LIMIT 1;
+$$;
+
+CREATE OR REPLACE FUNCTION public.setujui_penawaran(p_kode text, p_wa4 text) RETURNS json
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE r record;
+BEGIN
+  SELECT * INTO r FROM "Permintaan_Produk" WHERE "Kode" = upper(btrim(p_kode))
+    AND length(btrim(coalesce(p_wa4,''))) = 4 AND right("WA",4) = btrim(p_wa4) FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Penawaran tidak ditemukan.'; END IF;
+  IF r."Status" IN ('Disetujui','Jadi order') THEN RETURN public.lihat_penawaran(p_kode, p_wa4); END IF;
+  IF r."Status" <> 'Dikirim' THEN RAISE EXCEPTION 'Penawaran belum siap disetujui.'; END IF;
+  IF r."Berlaku" IS NOT NULL AND r."Berlaku" < (now() AT TIME ZONE 'Asia/Jakarta')::date THEN
+    RAISE EXCEPTION 'Penawaran sudah lewat masa berlaku. Minta hitung ulang lewat WhatsApp.'; END IF;
+  UPDATE "Permintaan_Produk" SET "Status" = 'Disetujui', "Disetujui" = now(), "Diubah" = now() WHERE "Kode" = r."Kode";
+  RETURN public.lihat_penawaran(p_kode, p_wa4);
+END $$;
+
+CREATE OR REPLACE FUNCTION public.admin_simpan_penawaran(p jsonb) RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE v_st text := coalesce(nullif(p->>'status',''),'Dihitung');
+BEGIN
+  PERFORM public.cek_staf_();
+  IF v_st NOT IN ('Baru','Dihitung','Dikirim','Disetujui','Jadi order','Batal') THEN RAISE EXCEPTION 'Status tidak valid.'; END IF;
+  UPDATE "Permintaan_Produk" SET
+    "Status" = v_st,
+    "Item" = CASE WHEN jsonb_typeof(p->'item') = 'array' THEN p->'item' ELSE "Item" END,
+    "Hitung" = CASE WHEN jsonb_typeof(p->'hitung') = 'object' THEN p->'hitung' ELSE "Hitung" END,
+    "Penawaran" = CASE WHEN jsonb_typeof(p->'penawaran') = 'array' THEN p->'penawaran' ELSE "Penawaran" END,
+    "Total" = coalesce(nullif(p->>'total','')::numeric, "Total"),
+    "CBM" = coalesce(nullif(p->>'cbm','')::numeric, "CBM"),
+    "Berlaku" = CASE WHEN p ? 'berlaku' THEN nullif(p->>'berlaku','')::date ELSE "Berlaku" END,
+    "Catatan_Klien" = CASE WHEN p ? 'catatan_klien' THEN public.potong(p->>'catatan_klien',1000) ELSE "Catatan_Klien" END,
+    "Diubah" = now()
+  WHERE "Kode" = upper(btrim(p->>'kode'));
+  IF NOT FOUND THEN RAISE EXCEPTION 'Permintaan tidak ditemukan.'; END IF;
+END $$;
+
+-- Penawaran disetujui -> order baru (status 0) di menu Order & status
+CREATE OR REPLACE FUNCTION public.admin_penawaran_jadi_order(p_kode text) RETURNS text
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE r record; v_kode text; v_brg text;
+BEGIN
+  PERFORM public.cek_staf_();
+  SELECT * INTO r FROM "Permintaan_Produk" WHERE "Kode" = upper(btrim(p_kode)) FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Permintaan tidak ditemukan.'; END IF;
+  IF r."Kode_Order" <> '' THEN RETURN r."Kode_Order"; END IF;
+  SELECT string_agg(coalesce(nullif(e->>'nama',''),'Produk') || ' x' || coalesce(e->>'qty','0'), ', ') INTO v_brg
+    FROM jsonb_array_elements(CASE WHEN jsonb_array_length(r."Penawaran") > 0 THEN r."Penawaran" ELSE r."Item" END) e;
+  INSERT INTO "Order_Impor" ("Klien","WA","Barang","CBM","Jalur","Catatan")
+  VALUES (coalesce(nullif(r."Usaha",''), r."Nama"), r."WA", public.potong('Titip beli ' || r."Kode" || ': ' || coalesce(v_brg,''),300),
+          coalesce(r."CBM",0), 'All-in', public.potong('Dari penawaran ' || r."Kode" || ', total Rp' || round(coalesce(r."Total",0)),1000))
+  RETURNING "Kode" INTO v_kode;
+  INSERT INTO "Riwayat_Status" ("Kode_Order","Status","Oleh") VALUES (v_kode, 0, public.app_email());
+  UPDATE "Permintaan_Produk" SET "Status" = 'Jadi order', "Kode_Order" = v_kode, "Diubah" = now() WHERE "Kode" = r."Kode";
+  RETURN v_kode;
+END $$;
+
 -- ---------- 8. Hak menjalankan fungsi ----------
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.public_config(), public.jadwal_kontainer(), public.kirim_lead(jsonb),
-  public.lacak_order(text,text) TO anon, authenticated;
+  public.lacak_order(text,text), public.kirim_permintaan(jsonb), public.lihat_penawaran(text,text),
+  public.setujui_penawaran(text,text) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.saya(), public.jadikan_saya_admin(), public.admin_simpan_staf(text,text,text,boolean),
   public.admin_simpan_pengaturan(jsonb), public.admin_ubah_lead(text,text,text), public.admin_simpan_kontainer(jsonb),
-  public.admin_simpan_order(jsonb), public.admin_ubah_status(text,integer,text) TO authenticated;
+  public.admin_simpan_order(jsonb), public.admin_ubah_status(text,integer,text),
+  public.admin_simpan_penawaran(jsonb), public.admin_penawaran_jadi_order(text) TO authenticated;
 -- fungsi bantu yang dipakai di dalam policy/default kolom
 GRANT EXECUTE ON FUNCTION public.app_email(), public.app_role(), public.is_staf(), public.status_label(integer),
   public.hitung_kelas(numeric,numeric,boolean), public.potong(text,int) TO authenticated;
@@ -369,6 +494,6 @@ NOTIFY pgrst, 'reload schema';
 DO $$ BEGIN
   RAISE NOTICE '✅ SETUP SELESAI: % tabel, % pengaturan.',
     (SELECT count(*) FROM information_schema.tables WHERE table_schema='public'
-       AND table_name IN ('Staf','Pengaturan','Calon_Klien','Kontainer','Order_Impor','Riwayat_Status')),
+       AND table_name IN ('Staf','Pengaturan','Calon_Klien','Kontainer','Order_Impor','Riwayat_Status','Permintaan_Produk')),
     (SELECT count(*) FROM "Pengaturan");
 END $$;

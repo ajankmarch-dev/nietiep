@@ -51,7 +51,7 @@
 
   async function gambar() {
     $('aOut').innerHTML = '<p>Memuat…</p>';
-    try { $('aOut').innerHTML = await VIEW[tab](); if (tab === 'hitung') window.HITUNG.mount($('aOut')); } catch (e) { $('aOut').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; }
+    try { $('aOut').innerHTML = await VIEW[tab](); if (tab === 'hitung') window.HITUNG.mount($('aOut')); if (tab === 'pnw') window.PNW.mount($('aOut')); } catch (e) { $('aOut').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; }
   }
 
   // ---------- tampilan ----------
@@ -91,6 +91,7 @@
         '</div><button style="margin-top:14px">Simpan tarif</button></form>';
     },
     hitung: async function () { return window.HITUNG.html(); },
+    pnw: async function () { return window.PNW.html({ sb: sb, q: q, rpc: rpc, wa: wa, pesan: pesan }); },
     staf: async function () {
       var T = await q('Staf', 'Dibuat', true);
       return '<h2>Staf</h2><p class="note">Langkah: (1) buat akun di Supabase → Authentication → Users → Add user, (2) daftarkan emailnya di sini.</p><form id="fStaf" class="card f2">' +
